@@ -13,8 +13,9 @@ diff changes the production behavior that would justify it.
 ## When to Check
 
 Only when the PR changes test files, snapshots or golden files, test or CI configuration, CI
-workflows or scripts, or adds a suppression or coverage-exclusion comment. Otherwise, PASS
-immediately.
+workflows or scripts; adds a suppression or coverage-exclusion comment; or changes production code
+that detects a test run, hard-codes results for specific inputs, or overrides a comparison method.
+Otherwise, PASS immediately.
 
 ## Flag
 
