@@ -31,6 +31,7 @@ const LIBRARY_EXPECTED = [
   "README.md",
   "mobile-layout.md",
   "no-checked-in-specs.md",
+  "no-weakened-tests.md",
   "user-prompt-privacy.md",
 ];
 
@@ -73,7 +74,7 @@ describe("public check collections", () => {
     );
     assert.equal(
       discoverChecks("checks-library", { repoDir: ROOT, policy: WEAVE_POLICY }).length,
-      3,
+      4,
     );
     assert.match(
       readFileSync(path.join(LIBRARY_DIR, "README.md"), "utf8"),
