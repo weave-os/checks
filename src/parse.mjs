@@ -79,7 +79,7 @@ const FRONTMATTER = /^---\n([\s\S]*?)\n---\n?/;
 // misreading valid-but-unsupported YAML.
 // Keys the contract permits in a check's frontmatter. Anything else is
 // rejected so a misspelled or made-up field fails discovery loudly.
-const FRONTMATTER_KEYS = new Set(["name", "description", "intelligence", "files"]);
+const FRONTMATTER_KEYS = new Set(["name", "description", "intelligence", "files", "paths"]);
 
 function parseFrontmatter(text) {
   const match = FRONTMATTER.exec(text);
@@ -108,7 +108,7 @@ function parseFrontmatter(text) {
       );
     }
     if (
-      (key === "files" ? /^["']/.test(value) : /^["'[{>|&*!%@`]/.test(value)) ||
+      (key === "files" || key === "paths" ? /^["']/.test(value) : /^["'[{>|&*!%@`]/.test(value)) ||
       /(?:^|\s)#/.test(value)
     ) {
       throw new Error(
@@ -246,6 +246,16 @@ export function parseCheckFile(text, filePath, policy = WEAVE_POLICY) {
       compileFileGlob(files);
     } catch (error) {
       throw new Error(`${filePath}: invalid files glob: ${error.message}`);
+    }
+  }
+
+  const paths = fields.get("paths");
+  if (paths !== undefined) {
+    try {
+      if (paths === "") throw new Error("the value is empty");
+      new RegExp(paths);
+    } catch (error) {
+      throw new Error(`${filePath}: invalid paths regular expression: ${error.message}`);
     }
   }
 
