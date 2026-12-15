@@ -53,6 +53,7 @@ import {
   everyCheckReviewed,
   formatReviewComment,
   formatReviewedMarker,
+  isAddedRange,
   parseAddedLines,
   publicOutcome,
 } from "./parse.mjs";
@@ -223,6 +224,7 @@ export async function runWorker(config, deps = {}) {
   const MARKERS = markerCodec(BRANDING.markerPrefix);
   const IGNORE_FILE = `${config.checksDir}/.ignore`;
   const CHECK_DIGEST = checkSetDigest(CHECKS, REPO_DIR);
+  const FULL_ADDED_LINES = parseAddedLines(FULL_DIFF);
   const CHECK_SCOPES = new Map(
     CHECKS.map(check => {
       if (check.files === undefined) {
@@ -843,8 +845,19 @@ export async function runWorker(config, deps = {}) {
   // `recordAttempt`, when provided, is forwarded to the dedup judge so the
   // invocation's transcript reaches the per-phase evidence block.
   async function applyFindings(check, checkThreads, result, recordAttempt) {
-    const dedup = await judgeDuplicates(check, checkThreads, result.accepted, recordAttempt);
-    const dedupDropped = result.accepted.length - dedup.accepted.length;
+    const postable = [];
+    const rejected = [...result.rejected];
+    for (const suggestion of result.accepted) {
+      if (
+        isAddedRange(FULL_ADDED_LINES.get(suggestion.file), suggestion.start_line, suggestion.line)
+      ) {
+        postable.push(suggestion);
+      } else {
+        rejected.push({ suggestion, why: "location is not fully added in the PR diff" });
+      }
+    }
+    const dedup = await judgeDuplicates(check, checkThreads, postable, recordAttempt);
+    const dedupDropped = postable.length - dedup.accepted.length;
     const comments = dedup.accepted.map(suggestion => {
       const comment = formatReviewComment(suggestion);
       return { ...comment, body: MARKERS.append(comment.body, check.slug) };
@@ -852,6 +865,8 @@ export async function runWorker(config, deps = {}) {
 
     return {
       ...result,
+      accepted: postable,
+      rejected,
       // The surviving findings, unformatted, for a summary that lists them
       // itself when inline comments are off.
       findings: dedup.accepted,
@@ -1225,16 +1240,13 @@ export async function runWorker(config, deps = {}) {
           recordAttempt(TRANSCRIPT_PHASE.DEDUP, label, invocation),
         );
         if (result.outcome === OUTCOME.FAIL && result.comments.length === 0) {
-          // Every accepted suggestion turned out to duplicate an already-flagged
-          // comment (open or dismissed) -- nothing new was posted, so the check
-          // found no new violation. The still-open reconciliation below turns
-          // this back to FAIL if any of those duplicates are still actionable;
-          // otherwise a dismissed or resolved finding must not leave the check
-          // in a flagged state with no comment a human can act on.
           result = {
             ...result,
             outcome: OUTCOME.PASS,
-            reason: `No new violations in this diff: all ${result.dedupDropped} finding(s) were already flagged on this PR.`,
+            reason:
+              result.dedupDropped === 0 ?
+                "No new violations in this diff: no findings anchored to added lines in the PR diff."
+              : `No new violations in this diff: ${result.dedupDropped} finding(s) were already flagged on this PR.`,
           };
         } else if (result.outcome === OUTCOME.FAIL && result.comments.length > 0) {
           // applyFindings() just made its own Claude call (the dedup judge), so

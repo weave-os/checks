@@ -486,6 +486,16 @@ export function parseAddedLines(diffText) {
   return byFile;
 }
 
+export function isAddedRange(lines, start, end) {
+  if (lines === undefined || !Number.isInteger(start) || !Number.isInteger(end) || start > end) {
+    return false;
+  }
+  for (let line = start; line <= end; line += 1) {
+    if (!lines.has(line)) return false;
+  }
+  return true;
+}
+
 // Validates the agent's structured output against the diff. Returns the
 // verdict plus the findings safe to post, findings dropped because their
 // anchor is invalid, and findings reduced to prose because only their range
@@ -535,16 +545,7 @@ export function validateResult(result, addedLines) {
     // whole review. The end line is independently validated above and is a
     // safe single-line anchor, so a bad start/range drops only the replacement
     // block and preserves the diagnosis as prose on that anchor.
-    let rangeIsValid = Number.isInteger(start) && start <= end;
-    if (rangeIsValid) {
-      for (let n = start; n <= end; n += 1) {
-        if (!lines.has(n)) {
-          rangeIsValid = false;
-          break;
-        }
-      }
-    }
-    if (!rangeIsValid) {
+    if (!isAddedRange(lines, start, end)) {
       proseFallbacks.push({
         suggestion,
         why: `range ${start}-${end} of ${suggestion.file} is not fully in the diff; posted prose at line ${end} without a replacement`,
