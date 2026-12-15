@@ -1,0 +1,21 @@
+package.json
+  s_7f76b6be779971::t_237f0777503e69 3
+package-lock.json
+  s_7f76b6be779971::t_40fea307ebb792 3,9
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "dcf564aed65b4143c1962f9f39f3c81eb0bab7b7",
+  "prompts": {},
+  "sessions": {
+    "s_7f76b6be779971": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27a8f-47b4-7b02-b73e-83a3d3e62d1a",
+        "model": "gpt-6-astra"
+      },
+      "human_author": "Drew Bailey <drew@workweave.ai>"
+    }
+  }
+}
