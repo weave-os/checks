@@ -1,0 +1,26 @@
+src/parse.mjs
+  s_2cc953d2e422dc::t_e3ee86e36836b4 489-498,548
+src/worker.mjs
+  s_2cc953d2e422dc::t_d2f3312e0fdd3f 867
+  s_2cc953d2e422dc::t_25acce7d7a349e 56,227,848-859,868,1245-1248
+src/worker.test.mjs
+  s_2cc953d2e422dc::t_01bb2acf78cb10 9,52,84,203-204,224-233,247-256,261-269,280-281,292-294
+  s_2cc953d2e422dc::t_11afe884b0f6a7 205-223,234-246,257-260,270-279,282-291
+  s_2cc953d2e422dc::t_277ba44597bf38 295
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "6b484b7c9da2e5b324ec63643ace4f2a8296906a",
+  "prompts": {},
+  "sessions": {
+    "s_2cc953d2e422dc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27a5b-9271-7eb0-86f7-7d260b82ff9c",
+        "model": "gpt-6-astra"
+      },
+      "human_author": "Drew Bailey <drew@workweave.ai>"
+    }
+  }
+}
