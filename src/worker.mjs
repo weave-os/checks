@@ -848,8 +848,9 @@ export async function runWorker(config, deps = {}) {
     const postable = [];
     const rejected = [...result.rejected];
     for (const suggestion of result.accepted) {
-      const { file, start_line, line } = suggestion;
-      if (isAddedRange(FULL_ADDED_LINES.get(file), start_line, line)) {
+      if (
+        isAddedRange(FULL_ADDED_LINES.get(suggestion.file), suggestion.start_line, suggestion.line)
+      ) {
         postable.push(suggestion);
       } else {
         rejected.push({ suggestion, why: "location is not fully added in the PR diff" });
