@@ -1,0 +1,19 @@
+src/worker.mjs
+  s_2cc953d2e422dc::t_e4e91e9f1a8aea 851-853
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "0fdd5ee31aea298c4adc495a1905f23b1a3b3ea3",
+  "prompts": {},
+  "sessions": {
+    "s_2cc953d2e422dc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27a5b-9271-7eb0-86f7-7d260b82ff9c",
+        "model": "gpt-6-astra"
+      },
+      "human_author": "Drew Bailey <drew@workweave.ai>"
+    }
+  }
+}
