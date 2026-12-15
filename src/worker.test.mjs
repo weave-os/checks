@@ -6,6 +6,7 @@ import { after, describe, it } from "node:test";
 
 import { NEUTRAL_CAUSE, OUTCOME, RESULT_SCHEMA, checkSetDigest } from "./parse.mjs";
 import { appendMarker } from "./history.mjs";
+import { normalize } from "./runner.mjs";
 import { readWorkerConfig, runWorker } from "./worker.mjs";
 
 const HEAD_SHA = "a".repeat(40);
@@ -48,7 +49,7 @@ after(() => {
   for (const root of ROOTS) rmSync(root, { recursive: true, force: true });
 });
 
-function workerEnv(overrides = {}, { diff = DIFF } = {}) {
+function workerEnv(overrides = {}, { diff = DIFF, fullDiff = diff } = {}) {
   const root = mkdtempSync(path.join(os.tmpdir(), "weave-checks-worker-"));
   ROOTS.push(root);
   const repoDir = path.join(root, "repo");
@@ -80,7 +81,7 @@ function workerEnv(overrides = {}, { diff = DIFF } = {}) {
       MATRIX_PATH: write("matrix.json", JSON.stringify({ check: CHECKS })),
       DIFF_PATH: write("pr.diff", diff),
       STAT_PATH: write("pr.stat", " app/main.go | 2 ++"),
-      FULL_DIFF_PATH: write("pr.full.diff", diff),
+      FULL_DIFF_PATH: write("pr.full.diff", fullDiff),
       FULL_STAT_PATH: write("pr.stat.full", " app/main.go | 2 ++"),
       WEAVE_CHECKS_DIR: "checks",
       RESULTS_PATH: path.join(root, "results.json"),
@@ -198,6 +199,99 @@ async function run(env, github, evaluate, extraDeps = {}) {
     ...extraDeps,
   });
 }
+
+describe("runWorker incremental review anchors", () => {
+  const diffHeader = DIFF.split("\n").slice(0, 3).join("\n");
+  const diff = [
+    diffHeader,
+    "@@ -1,0 +2,4 @@",
+    "+new first",
+    "+restored",
+    "+new third",
+    "+new fourth",
+    "",
+  ].join("\n");
+  const fullDiff = [
+    diffHeader,
+    "@@ -1,0 +2 @@",
+    "+new first",
+    "@@ -2,0 +4,3 @@",
+    "+new third",
+    "+new fourth",
+    "+previously added",
+    "",
+  ].join("\n");
+  const finding = (line, comment, start_line = line) => ({
+    file: "app/main.go",
+    line,
+    start_line,
+    comment,
+  });
+
+  function evaluateFindings(suggestions) {
+    return async ({ check, diff: reviewDiff, addedLines }) => {
+      assert.equal(reviewDiff, diff);
+      return check.slug === "second-check" ?
+          pass()
+        : normalize(
+            {
+              code: 0,
+              cost: 0.02,
+              cli: {
+                subtype: "success",
+                structured_output: { verdict: "FAIL", reason: "Flagged lines", suggestions },
+              },
+            },
+            addedLines,
+          );
+    };
+  }
+
+  it("passes without posting when the only finding is on a line restored to merge-base content", async () => {
+    const { env } = workerEnv({}, { diff, fullDiff });
+    const github = fakeGitHub({ reviewStatus: 422 });
+
+    await run(env, github, evaluateFindings([finding(3, "Flag the restored line.")]));
+
+    assert.equal(github.reviews().length, 0);
+    assert.deepEqual(
+      github.childPatches().map(call => call.body.conclusion),
+      ["success", "success"],
+    );
+    const final = github.masterPatches().at(-1).body;
+    assert.equal(final.conclusion, "success");
+    assert.equal(final.external_id, reviewedMarker(env));
+  });
+
+  it("posts ranges added in both diffs and drops ranges crossing a restored line", async () => {
+    const { env } = workerEnv({}, { diff, fullDiff });
+    const github = fakeGitHub();
+
+    await run(
+      env,
+      github,
+      evaluateFindings([
+        finding(4, "Starts on a restored line.", 3),
+        finding(4, "Spans a restored line.", 2),
+        finding(5, "Flag the new lines.", 4),
+        finding(6, "Flag a previously reviewed line."),
+      ]),
+    );
+
+    assert.equal(github.reviews().length, 1);
+    assert.deepEqual(github.reviews()[0].body.comments, [
+      {
+        path: "app/main.go",
+        line: 5,
+        start_line: 4,
+        body: appendMarker("Flag the new lines.", "first-check"),
+        side: "RIGHT",
+        start_side: "RIGHT",
+      },
+    ]);
+    assert.equal(github.masterPatches().at(-1).body.conclusion, "neutral");
+  });
+});
 
 describe("runWorker file-glob scoping", () => {
   it("runs only matching checks and gives them scoped review diffs", async () => {
