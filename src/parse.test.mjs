@@ -117,6 +117,45 @@ describe("parseCheckFile", () => {
     }
   });
 
+  it("accepts a paths regular expression without using it to scope the check", () => {
+    const pattern = String.raw`^spec/(?!support/).*_spec\.rb$|^spec/support/shared_examples/.*\.rb$`;
+    const text = VALID.replace("intelligence: low", `intelligence: low\npaths: ${pattern}`);
+    const check = parseCheckFile(text, "checks/spec-structure.md");
+    assert.equal(check.files, undefined);
+    assert.equal(check.paths, undefined);
+    assert.equal(buildMatrix([file(text, "checks/spec-structure.md")]).length, 1);
+  });
+
+  it("allows regular expression syntax that resembles YAML structures in the paths field", () => {
+    for (const pattern of ["[a-z]+_test\\.js$", "(app|lib)/", ".*\\.rb$"]) {
+      const text = VALID.replace("intelligence: low", `intelligence: low\npaths: ${pattern}`);
+      assert.doesNotThrow(() => parseCheckFile(text, "checks/scoped.md"));
+    }
+  });
+
+  it("rejects a quoted or empty paths value", () => {
+    for (const pattern of ['"^app/"', "'^app/'"]) {
+      const text = VALID.replace("intelligence: low", `intelligence: low\npaths: ${pattern}`);
+      assert.throws(
+        () => parseCheckFile(text, "checks/scoped.md"),
+        /frontmatter values must be unquoted/,
+      );
+    }
+    const empty = VALID.replace("intelligence: low", "intelligence: low\npaths:");
+    assert.throws(
+      () => parseCheckFile(empty, "checks/scoped.md"),
+      /invalid paths regular expression/,
+    );
+  });
+
+  it("rejects a paths value that is not a valid regular expression", () => {
+    const text = VALID.replace("intelligence: low", "intelligence: low\npaths: ^spec/(unclosed");
+    assert.throws(
+      () => parseCheckFile(text, "checks/scoped.md"),
+      /checks\/scoped\.md: invalid paths regular expression: .*Unterminated group/,
+    );
+  });
+
   it("maps each intelligence tier to a rolling model alias", () => {
     assert.deepEqual(MODEL_FOR_INTELLIGENCE, {
       low: "haiku",

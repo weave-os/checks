@@ -132,6 +132,7 @@ The Markdown file defining a check must have frontmatter with the following meta
 - `description`: explains what the check is for in one sentence.
 - `intelligence`: one of `low`, `medium`, `high`, or `maximum`. This is a cost optimization lever. Warning: any check that uses `high` or `maximum` will be extremely expensive over time if you run it on every single commit!
 - `files` (optional): a repository-relative glob. The check runs only when a changed file matches, and its prompt receives only matching files from the diff. For scoped checks, repository-reading and shell tools are disabled so it cannot inspect files outside the matching diff. When no changed files match, the orchestrator skips the check without creating a per-check run.
+- `paths` (optional): one unquoted JavaScript regular expression on a single line, matched against repository-relative paths by other reviewers that read the same check files. Weave Checks validates that it compiles and does not use it to scope the check; use `files` for that.
 
 Glob syntax: `*` matches within one path segment, `**` matches across directories, `?` matches one character, and `[abc]` or `[!abc]` matches one character from (or not in) a set. Use forward slashes. For example:
 
