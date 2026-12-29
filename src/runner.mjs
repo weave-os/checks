@@ -382,7 +382,10 @@ export function validateAndFinalize(resultObject, invocation, cli, addedLines) {
     return {
       outcome: OUTCOME.NEUTRAL,
       cause: NEUTRAL_CAUSE.INVALID_OUTPUT,
-      error: "FAIL had no valid anchored findings after diff validation.",
+      error:
+        validated.rejected.length === 0 ?
+          `Incomplete review: ${validated.reason}`
+        : "FAIL had no valid anchored findings after diff validation.",
       proseFallbacks: validated.proseFallbacks,
       rejected: validated.rejected,
       cost,

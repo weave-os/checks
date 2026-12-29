@@ -565,6 +565,7 @@ describe("normalize", () => {
     );
     assert.equal(result.outcome, OUTCOME.NEUTRAL);
     assert.equal(result.cause, NEUTRAL_CAUSE.INVALID_OUTPUT);
+    assert.equal(result.error, "Incomplete review: Missing evidence to assess the change");
   });
 
   it("treats a missing terminal result event as neutral with an unknown duration", () => {
