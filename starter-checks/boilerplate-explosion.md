@@ -8,16 +8,17 @@ Review changed production code for trivial operations split into extra layers th
 
 ## When to Check
 
-Only when the PR adds a new class, function, file, wrapper, or indirection around a small operation. If it does not, PASS immediately.
+Only when the PR introduces or materially increases indirection around a small operation. Inspect existing layers to understand what readers now have to traverse.
 
 ## Flag
 
-- A one-use wrapper that only forwards arguments or renames a single expression
+- A new one-use wrapper or a changed call path that adds a one-use hop just to forward arguments or rename a single expression
 - A new class/file for logic that fits clearly and locally at its only call site
-- Several repetitive setup objects that could be a small data structure or loop
+- Newly repetitive setup objects that could be a small data structure or loop
 
 ## Do Not Flag
 
+- Existing indirection whose use and cost are unaffected by the edit
 - A boundary used by more than one caller
 - Extracted logic that gives a testable, security, persistence, or integration seam
 - Code following an established framework registration pattern

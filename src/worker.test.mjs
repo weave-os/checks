@@ -793,6 +793,42 @@ describe("runWorker", () => {
     assert.equal(github.masterPatches().at(-1).body.external_id, reviewedMarker(env));
   });
 
+  it("keeps an existing finding open when the latest push changes only an unrelated file", async () => {
+    const diff =
+      "diff --git a/README.md b/README.md\n--- a/README.md\n+++ b/README.md\n@@ -0,0 +1 @@\n+Docs\n";
+    const { env } = workerEnv({}, { diff, fullDiff: DIFF + diff });
+    const github = fakeGitHub({ threads: [openThread("first-check")] });
+    const judged = [];
+
+    const result = await run(
+      env,
+      github,
+      async ({ diff: reviewDiff, historySection, check }) => {
+        assert.equal(reviewDiff, diff);
+        if (check.slug === "first-check") assert.match(historySection, /Rename `one`/);
+        return pass();
+      },
+      {
+        runAgent: async ({ suffix, promptText }) => {
+          judged.push(suffix);
+          assert.match(promptText, /\+one/);
+          assert.match(promptText, /\+Docs/);
+          return judgeInvocation({
+            resolutions: [
+              { thread_id: "T-open", resolved: false, evidence: "The flagged code is unchanged." },
+            ],
+          });
+        },
+      },
+    );
+
+    assert.equal(result.ok, true);
+    assert.deepEqual(judged, ["resolve"]);
+    assert.equal(github.reviews().length, 0);
+    assert.ok(!github.calls.some(call => call.body?.query?.includes("resolveReviewThread")));
+    assert.equal(github.masterPatches().at(-1).body.external_id, reviewedMarker(env));
+  });
+
   it("resolves a fixed thread with an audit reply under the configured marker", async () => {
     const { env } = workerEnv({ WEAVE_CHECKS_MARKER_PREFIX: "acme-review" });
     const github = fakeGitHub({ threads: [openThread("first-check")] });

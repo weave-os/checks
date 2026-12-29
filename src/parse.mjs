@@ -634,6 +634,8 @@ export function publicOutcome(outcome) {
   return PUBLIC_OUTCOME[outcome] ?? PUBLIC_OUTCOME[OUTCOME.NEUTRAL];
 }
 
+const ATTRIBUTION_POLICY_REVISION = "change-caused-finding-v1";
+
 // A check-set digest prevents an old aggregate from narrowing a newly added
 // or changed check past PR lines it never reviewed. The criteria file is read
 // the same way the runner locates it, and sorting makes matrix order irrelevant.
@@ -651,7 +653,11 @@ export function checkSetDigest(checks, repoDir = ".") {
       : a.slug > b.slug ? 1
       : 0,
     );
-  return createHash("sha256").update(JSON.stringify(entries)).digest("hex");
+  return createHash("sha256")
+    .update(
+      JSON.stringify({ attributionPolicyRevision: ATTRIBUTION_POLICY_REVISION, checks: entries }),
+    )
+    .digest("hex");
 }
 
 // "Every check on this sha with this exact check set finished a review." The

@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { after, describe, it } from "node:test";
 
 import { git as realGit } from "./git.mjs";
-import { formatReviewedMarker, parseAddedLines } from "./parse.mjs";
+import { checkSetDigest, formatReviewedMarker, parseAddedLines } from "./parse.mjs";
 import { DIFF_BASE, fetchAuthEnv, preparePullRequest, verifyCheckout } from "./prepare.mjs";
 
 const ROOTS = [];
@@ -184,20 +185,21 @@ describe("preparePullRequest", () => {
     assert.deepEqual([...addedLines.keys()].sort(), fileNames.sort());
   });
 
-  it("narrows to the last fully reviewed commit, keeping the full scope for resolution", async () => {
+  it("narrows to the last fully reviewed commit under the same attribution policy", async () => {
     const space = repos();
     const base = space.commit({ "README.md": "hello\n" });
     space.branch("feature");
     const reviewed = space.commit({ "old.js": "reviewed\n" });
     const head = space.commit({ "new.js": "fresh\n" });
+    const checkDigest = checkSetDigest([]);
 
     const result = await prepare(
       space,
       fakeRest(space, {
         prCommits: [reviewed, head],
-        markers: { [reviewed]: formatReviewedMarker(reviewed, CHECK_DIGEST) },
+        markers: { [reviewed]: formatReviewedMarker(reviewed, checkDigest, base) },
       }),
-      { baseSha: base, headSha: head },
+      { baseSha: base, headSha: head, checkDigest },
     );
 
     assert.equal(result.reviewBaseSha, reviewed);
@@ -247,20 +249,28 @@ describe("preparePullRequest", () => {
     assert.equal(result.reviewBaseSha, base);
   });
 
-  it("rejects a marker from a different check set", async () => {
+  it("rejects a marker from before the attribution policy with an otherwise identical check set", async () => {
     const space = repos();
-    const base = space.commit({ "README.md": "hello\n" });
+    const criteria = "Flag the changed call.\n";
+    const check = { slug: "demo", intelligence: "low", model: "haiku", files: "**/*.js" };
+    const checkPath = "checks/demo.md";
+    const base = space.commit({ [checkPath]: criteria });
     space.branch("feature");
     const reviewed = space.commit({ "a.js": "a\n" });
     const head = space.commit({ "b.js": "b\n" });
+    const oldDigest = createHash("sha256")
+      .update(JSON.stringify([{ ...check, criteria }]))
+      .digest("hex");
+    const checkDigest = checkSetDigest([{ ...check, path: checkPath }], space.origin);
+    assert.notEqual(oldDigest, checkDigest);
 
     const result = await prepare(
       space,
       fakeRest(space, {
         prCommits: [reviewed, head],
-        markers: { [reviewed]: formatReviewedMarker(reviewed, "b".repeat(64)) },
+        markers: { [reviewed]: formatReviewedMarker(reviewed, oldDigest, base) },
       }),
-      { baseSha: base, headSha: head },
+      { baseSha: base, headSha: head, checkDigest },
     );
 
     assert.equal(result.reviewBaseSha, base);

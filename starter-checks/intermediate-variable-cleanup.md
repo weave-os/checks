@@ -8,7 +8,7 @@ Review changed production code for an intermediate variable used exactly once in
 
 ## When to Check
 
-Only when the PR adds a local variable or constant. If it does not, PASS immediately.
+Only when the PR introduces a temporary or changes its expression or uses so that it becomes a trivial single-use alias.
 
 ## Flag
 
@@ -17,6 +17,7 @@ Only when the PR adds a local variable or constant. If it does not, PASS immedia
 
 ## Do Not Flag
 
+- An existing trivial alias whose use is unaffected, even if the same call gains another argument
 - A variable that names a non-obvious transformation, isolates a side effect, avoids repeated work, aids debugging, or makes a conditional readable
 - A variable shared across branches or used more than once
 - Destructuring that clarifies a public payload or database row shape
