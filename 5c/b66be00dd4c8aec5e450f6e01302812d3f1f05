@@ -1,0 +1,21 @@
+src/runner.mjs
+  s_3118caf3e82a14::t_7c556c321ed129 385-388
+src/runner.test.mjs
+  s_3118caf3e82a14::t_ad45547bfcc338 568
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "5cb66be00dd4c8aec5e450f6e01302812d3f1f05",
+  "prompts": {},
+  "sessions": {
+    "s_3118caf3e82a14": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5417c706-5bbe-4a73-98e6-8bbc8380702c",
+        "model": "unknown"
+      },
+      "human_author": "Drew Bailey <drew@workweave.ai>"
+    }
+  }
+}
