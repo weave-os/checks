@@ -1,0 +1,42 @@
+src/parse.mjs
+  s_8abf688a786da8::t_39e434e44c8020 656,660
+  s_8abf688a786da8::t_14c7557d4212ae 657-659
+  s_8abf688a786da8::t_9a4449e45f8560 637-638
+starter-checks/no-tautological-tests.md
+  s_8abf688a786da8::t_39e434e44c8020 21-25,50
+src/prepare.test.mjs
+  s_8abf688a786da8::t_adbe80d4ff9cee 9
+  s_8abf688a786da8::t_14c7557d4212ae 2,188,194,200,202,252,254-257,261-264,271,273
+  s_8abf688a786da8::t_264cdd790dffa7 265
+src/runner.mjs
+  s_8abf688a786da8::t_eb3de1808bc218 437-440,443-445
+  s_8abf688a786da8::t_39e434e44c8020 419,422,429-436,441-442,457-458
+README.md
+  s_8abf688a786da8::t_39e434e44c8020 150-151
+starter-checks/boilerplate-explosion.md
+  s_8abf688a786da8::t_39e434e44c8020 11,15,17,21
+src/worker.test.mjs
+  s_8abf688a786da8::t_14c7557d4212ae 796-831
+src/runner.test.mjs
+  s_8abf688a786da8::t_eb3de1808bc218 700
+  s_8abf688a786da8::t_14c7557d4212ae 561-569,684,686,693-699,705-706,709-713,792-793
+  s_8abf688a786da8::t_8d4bafa387c115 701-704
+starter-checks/intermediate-variable-cleanup.md
+  s_8abf688a786da8::t_39e434e44c8020 11,20
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "d2e36f804af5f0d0c73284e0e2711150aaa3ae05",
+  "prompts": {},
+  "sessions": {
+    "s_8abf688a786da8": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2c397-b99c-78d3-b155-59c7feca3cde",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "Drew Bailey <drew@workweave.ai>"
+    }
+  }
+}
