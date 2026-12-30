@@ -571,13 +571,24 @@ export function validateResult(result, addedLines) {
   };
 }
 
+// The backtick fence for a suggestion block around `replacement`: longer than
+// the longest backtick run inside it, so a code fence in the replacement (say,
+// in a README) cannot close the block early, and never shorter than three.
+export function suggestionFence(replacement) {
+  let longest = 0;
+  for (const run of replacement.match(/`+/g) ?? []) longest = Math.max(longest, run.length);
+  return "`".repeat(Math.max(3, longest + 1));
+}
+
 // Formats a suggestion as a GitHub review comment. A `replacement` becomes a
 // committable ```suggestion block; without one the comment is advisory prose.
 export function formatReviewComment(suggestion) {
-  const body =
-    suggestion.replacement === undefined || suggestion.replacement === null ?
-      suggestion.comment
-    : `${suggestion.comment}\n\n\`\`\`suggestion\n${suggestion.replacement}\n\`\`\``;
+  const { replacement } = suggestion;
+  let body = suggestion.comment;
+  if (replacement !== undefined && replacement !== null) {
+    const fence = suggestionFence(replacement);
+    body = `${suggestion.comment}\n\n${fence}suggestion\n${replacement}\n${fence}`;
+  }
 
   const comment = { path: suggestion.file, line: suggestion.line, body };
   if (suggestion.start_line < suggestion.line) {

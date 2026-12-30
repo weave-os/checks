@@ -667,6 +667,41 @@ describe("formatReviewComment", () => {
     assert.doesNotMatch(comment.body, /```suggestion/);
   });
 
+  it("keeps a three-backtick fence for a replacement with only inline code", () => {
+    const comment = formatReviewComment({
+      file: "README.md",
+      start_line: 3,
+      line: 3,
+      comment: "c",
+      replacement: "run `npm test` or ``a ` b``",
+    });
+    assert.equal(comment.body, "c\n\n```suggestion\nrun `npm test` or ``a ` b``\n```");
+  });
+
+  it("lengthens the fence past a code fence inside the replacement", () => {
+    const replacement = "Install:\n\n```sh\nnpm install\n```\n\nDone.";
+    const comment = formatReviewComment({
+      file: "README.md",
+      start_line: 3,
+      line: 3,
+      comment: "c",
+      replacement,
+    });
+    assert.equal(comment.body, `c\n\n\`\`\`\`suggestion\n${replacement}\n\`\`\`\``);
+  });
+
+  it("uses five backticks when the replacement has a four-backtick run", () => {
+    const replacement = "````md\n```js\nx\n```\n````";
+    const comment = formatReviewComment({
+      file: "README.md",
+      start_line: 3,
+      line: 3,
+      comment: "c",
+      replacement,
+    });
+    assert.equal(comment.body, `c\n\n\`\`\`\`\`suggestion\n${replacement}\n\`\`\`\`\``);
+  });
+
   it("sets start_line only for a true multi-line range", () => {
     const comment = formatReviewComment({
       file: "foo.go",
