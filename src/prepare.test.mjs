@@ -185,13 +185,14 @@ describe("preparePullRequest", () => {
     assert.deepEqual([...addedLines.keys()].sort(), fileNames.sort());
   });
 
-  it("narrows to the last fully reviewed commit under the same attribution policy", async () => {
+  it("narrows to the last fully reviewed commit with the same review instructions", async () => {
     const space = repos();
-    const base = space.commit({ "README.md": "hello\n" });
+    const check = { slug: "demo", intelligence: "low", model: "haiku", path: "checks/demo.md" };
+    const base = space.commit({ [check.path]: "Flag the changed call.\n" });
     space.branch("feature");
     const reviewed = space.commit({ "old.js": "reviewed\n" });
     const head = space.commit({ "new.js": "fresh\n" });
-    const checkDigest = checkSetDigest([]);
+    const checkDigest = checkSetDigest([check], space.origin);
 
     const result = await prepare(
       space,
@@ -249,7 +250,7 @@ describe("preparePullRequest", () => {
     assert.equal(result.reviewBaseSha, base);
   });
 
-  it("rejects a marker from before the attribution policy with an otherwise identical check set", async () => {
+  it("rejects a marker that omits review instructions for otherwise identical checks", async () => {
     const space = repos();
     const criteria = "Flag the changed call.\n";
     const check = { slug: "demo", intelligence: "low", model: "haiku", files: "**/*.js" };

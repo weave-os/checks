@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 
 import { compileFileGlob } from "./file-glob.mjs";
+import { reviewInstructions } from "./review-instructions.mjs";
 
 // Check-file parsing, diff parsing, and the fixed vocabularies Weave Checks
 // shares between the GitHub action, the worker, and the local CLI.
@@ -634,8 +635,6 @@ export function publicOutcome(outcome) {
   return PUBLIC_OUTCOME[outcome] ?? PUBLIC_OUTCOME[OUTCOME.NEUTRAL];
 }
 
-const ATTRIBUTION_POLICY_REVISION = "change-caused-finding-v1";
-
 // A check-set digest prevents an old aggregate from narrowing a newly added
 // or changed check past PR lines it never reviewed. The criteria file is read
 // the same way the runner locates it, and sorting makes matrix order irrelevant.
@@ -646,6 +645,7 @@ export function checkSetDigest(checks, repoDir = ".") {
       intelligence: check.intelligence,
       model: check.model,
       files: check.files ?? null,
+      instructions: reviewInstructions(check, { includeHistory: true }),
       criteria: readFileSync(check.criteriaPath ?? path.join(repoDir, check.path), "utf8"),
     }))
     .sort((a, b) =>
@@ -653,11 +653,7 @@ export function checkSetDigest(checks, repoDir = ".") {
       : a.slug > b.slug ? 1
       : 0,
     );
-  return createHash("sha256")
-    .update(
-      JSON.stringify({ attributionPolicyRevision: ATTRIBUTION_POLICY_REVISION, checks: entries }),
-    )
-    .digest("hex");
+  return createHash("sha256").update(JSON.stringify(entries)).digest("hex");
 }
 
 // "Every check on this sha with this exact check set finished a review." The

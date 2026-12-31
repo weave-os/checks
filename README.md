@@ -147,7 +147,7 @@ Look for accessibility regressions in changed frontend code.
 
 A check without `files` keeps the existing behavior and receives the full review diff.
 
-Checks can read relevant functions and callers for context when their tools permit it. A finding must explain what the change did and the violation it introduced or materially worsened, or what criterion-specific obligation it triggered. Anchor the comment to the change that caused it. An unrelated edit doesn't make an existing issue reportable, but a new path that exposes an existing defect can. A new shared attribution policy revision invalidates earlier incremental review markers without clearing review history.
+Checks can read relevant functions and callers for context when their tools permit it. A finding must explain what the change did and the violation it introduced or materially worsened, or what criterion-specific obligation it triggered. Anchor the comment to the change that caused it. An unrelated edit doesn't make an existing issue reportable, but a new path that exposes an existing defect can. When the shared review instructions change, the next incremental run reviews the full diff without clearing review history.
 
 After the frontmatter there is no required structure. However, we would recommend including a couple sections in your file to help the agent:
 
