@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 
 import { compileFileGlob } from "./file-glob.mjs";
+import { reviewInstructions } from "./review-instructions.mjs";
 
 // Check-file parsing, diff parsing, and the fixed vocabularies Weave Checks
 // shares between the GitHub action, the worker, and the local CLI.
@@ -644,6 +645,7 @@ export function checkSetDigest(checks, repoDir = ".") {
       intelligence: check.intelligence,
       model: check.model,
       files: check.files ?? null,
+      instructions: reviewInstructions(check, { includeHistory: true }),
       criteria: readFileSync(check.criteriaPath ?? path.join(repoDir, check.path), "utf8"),
     }))
     .sort((a, b) =>

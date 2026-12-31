@@ -558,6 +558,16 @@ describe("normalize", () => {
     assert.equal(result.cost, 0.5);
   });
 
+  it("does not treat an incomplete review with no suggestions as a pass", () => {
+    const result = normalize(
+      invocation(cli({ verdict: VERDICT.FAIL, reason: "Missing evidence to assess the change" })),
+      addedLines,
+    );
+    assert.equal(result.outcome, OUTCOME.NEUTRAL);
+    assert.equal(result.cause, NEUTRAL_CAUSE.INVALID_OUTPUT);
+    assert.equal(result.error, "Incomplete review: Missing evidence to assess the change");
+  });
+
   it("treats a missing terminal result event as neutral with an unknown duration", () => {
     const result = normalize(invocation(null), addedLines);
     assert.equal(result.outcome, OUTCOME.NEUTRAL);
@@ -672,17 +682,36 @@ describe("promptFor", () => {
     ["local (no history)", null],
     ["CI (with history)", "1. app/main.go:1 -- already said this"],
   ]) {
-    it(`always requires the full-diff sweep and Flag-means-FAIL for ${label}`, () => {
+    it(`requires attribution before applying Flag conditions and sweeps the full diff for ${label}`, () => {
       const space = workspace();
+      writeFileSync(path.join(space.repoDir, CHECK.path), "Flag an old issue in any changed file.");
       const prompt = promptFor(CHECK, {
         repoDir: space.repoDir,
         diff: DIFF,
         stat: STAT,
         historySection,
       });
+      assert.match(prompt, /Read whole relevant functions, callers/);
+      assert.match(prompt, /Attribution takes precedence over broader wording/);
+      assert.match(prompt, /Before applying a Flag condition, identify a concrete change/);
+      assert.match(prompt, /obligation the criteria impose because of this PR/);
+      assert.match(prompt, /new caller can bypass a transaction or expose an existing defect/);
+      assert.match(prompt, /a removed guard can weaken\s+a guarantee/);
+      assert.match(prompt, /same-value substitution, label-only edit, or independent assertion/);
+      assert.match(prompt, /Put every attributable finding in suggestions, not only in the reason/);
+      assert.match(
+        prompt,
+        /explaining the changed cause\s+and consequence or triggered obligation/,
+      );
+      assert.match(prompt, /Never use an unrelated line as an anchor/);
+      assert.match(prompt, /return FAIL with the reason and no suggestions/);
       assert.match(prompt, /sweep the entire diff/);
       assert.match(prompt, /every other occurrence before finalizing your verdict/);
-      assert.match(prompt, /"Flag" conditions IS a violation — set FAIL/);
+      assert.match(prompt, /Only after establishing attribution, apply the criteria/);
+      assert.ok(
+        prompt.indexOf("Attribution takes precedence") < prompt.indexOf("## Review criteria"),
+      );
+      assert.match(prompt, /## Review criteria\n\nFlag an old issue in any changed file\./);
     });
   }
 });
@@ -761,6 +790,8 @@ describe("evaluateCheck", () => {
     assert.match(space.stdin(), /app\/main\.go/);
     assert.doesNotMatch(space.stdin(), /backend\/api\.go|secret backend change/);
     assert.match(space.stdin(), /app\/main\.go \| 2 \+\+/);
+    assert.match(space.stdin(), /You have no repository-reading or shell tools/);
+    assert.doesNotMatch(space.stdin(), /Read whole relevant functions, callers/);
     const argv = space.argv();
     assert.ok(argv.includes("--tools"));
     assert.equal(argv[argv.indexOf("--tools") + 1], "");

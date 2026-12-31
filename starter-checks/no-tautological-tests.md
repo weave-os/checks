@@ -18,6 +18,11 @@ Only when the PR adds or materially changes tests, assertions, or test helpers. 
 PASS immediately. Examples of test locations include Go `*_test.go` files, frontend
 `*.test.ts` / `*.test.tsx` files, and Python `test_*.py` files; these are not an exhaustive list.
 
+Use surrounding tests and helpers to trace actual and expected values. Apply the conditions
+below only when the change introduces or worsens a tautology, for example by replacing an
+independent expectation with the production calculation or by stubbing out behavior the test
+previously exercised. Anchor the finding to that change.
+
 ## Flag
 
 - Self-comparisons and constant assertions such as `assert.Equal(t, got, got)`,
@@ -42,6 +47,7 @@ or assertion count alone.
 
 ## Do Not Flag
 
+- An unchanged tautology next to a new independent assertion that does not affect it.
 - Small tests that protect real validation, branching, transformation, defaults, or side
   effects. An error, boolean, nil, or empty-result assertion can be sufficient when that
   outcome is the contract being tested. For example, `assert not valid_discount(-1)` checks
