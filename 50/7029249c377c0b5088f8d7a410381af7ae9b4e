@@ -1,0 +1,19 @@
+examples/weave-checks.yml
+  s_3759715df36915::t_49863aa0afa23c 10
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "507029249c377c0b5088f8d7a410381af7ae9b4e",
+  "prompts": {},
+  "sessions": {
+    "s_3759715df36915": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2ce3c-9728-79f1-9ec1-1ba19606e143",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Drew Bailey <drew@workweave.ai>"
+    }
+  }
+}
