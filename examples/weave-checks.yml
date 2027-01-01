@@ -7,7 +7,7 @@ on:
 
 jobs:
   weave-checks:
-    uses: weave-os/checks/.github/workflows/weave-checks.yml@v1.0.3
+    uses: weave-os/checks/.github/workflows/weave-checks.yml@v1.0.4
     permissions:
       id-token: write
     with:
