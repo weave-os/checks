@@ -2,6 +2,7 @@
 // or as Markdown. Pure string functions, so the output is testable without a
 // TTY.
 
+import { suggestionFence } from "./parse.mjs";
 import { formatDuration, formatUsd } from "./runner.mjs";
 
 const ANSI = {
@@ -87,11 +88,12 @@ export function renderMarkdown(summary, { name = "Weave Checks" } = {}) {
     for (const suggestion of check.suggestions) {
       lines.push("", `- \`${suggestion.file}:${suggestion.line}\` — ${suggestion.comment}`);
       if (suggestion.replacement !== null) {
+        const fence = suggestionFence(suggestion.replacement);
         lines.push(
           "",
-          "  ```suggestion",
+          `  ${fence}suggestion`,
           ...suggestion.replacement.split("\n").map(line => `  ${line}`),
-          "  ```",
+          `  ${fence}`,
         );
       }
     }
